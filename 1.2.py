@@ -1,39 +1,21 @@
-import numpy as np
 from scipy.optimize import linprog
 
-def solve_task_2():
-    N = 12
-    num_vars = 10 * N  # 120 переменных
-    c = np.zeros(num_vars)
-    A_ub = []
-    b_ub = []
+obj = [4, 1]
 
-    for k in range(num_vars - 2):
-        row = np.zeros(num_vars)
-        row[k] = 1      # x_i
-        row[k+1] = 2    # x_{i+1}
-        row[k+2] = -1   # x_{i+2}
-        A_ub.append(row)
-        b_ub.append(100)
+lhs_ineq = [
+    [-4, -3],
+    [1, 2]
+]
+rhs_ineq = [-6, 4]
 
-    A_eq = [np.ones(num_vars)]
-    b_eq = [200]
+lhs_eq = [[3, 1]]
+rhs_eq = [3]
 
-    bounds = [(0, None) for _ in range(num_vars)]
+bnd = (0, None)
 
-    res = linprog(c, A_ub=A_ub, b_ub=b_ub, A_eq=A_eq, b_eq=b_eq, bounds=bounds, method='highs')
+res = linprog(c=obj, A_ub=lhs_ineq, b_ub=rhs_ineq, A_eq=lhs_eq, b_eq=rhs_eq, bounds=bnd, method="highs")
 
-    if res.success:
-        sum_x = 200
-        min_sum_y = 0
-        result = sum_x - 12 * min_sum_y
-        
-        print(f"Система ограничений для x совместна.")
-        print(f"Оптимальное значение y_ij = 0.")
-        print(f"Целевая функция: {sum_x} - 12 * 0")
-        print(f"Ответ: {result}")
-    else:
-        print("Система ограничений не имеет решений.")
-
-if __name__ == "__main__":
-    solve_task_2()
+print("Status:", res.status)
+print("Message:", res.message)
+print("X (решение):", res.x)
+print("Z (значение функции):", res.fun)
